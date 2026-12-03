@@ -1,3 +1,4 @@
+import json
 from datetime import date
 from pathlib import Path
 
@@ -7,7 +8,17 @@ from backlog_closed import carregar_json, rodar_servicenow_closed
 from backlog_open import rodar_servicenow_open
 
 
-ARQUIVO_DESTINO = Path(r"C:\temp\kpi-snow\pasta teste\Base Snow.xlsx")
+def _carregar_arquivo_destino():
+    caminho_config = Path(__file__).with_name("pasta.json")
+    with caminho_config.open("r", encoding="utf-8") as arquivo:
+        configuracao = json.load(arquivo)
+
+    arquivo_destino = configuracao.get("arquivo_destino")
+    if not isinstance(arquivo_destino, str) or not arquivo_destino.strip():
+        raise ValueError(
+            f"Configure um caminho válido para 'arquivo_destino' em {caminho_config}."
+        )
+    return Path(arquivo_destino)
 
 
 def _snapshot_arquivos(pasta, prefixo):
@@ -134,6 +145,7 @@ def _remover_downloads_processados(arquivo_closed, arquivo_open):
 
 def main():
     pasta_download = Path(carregar_json())
+    arquivo_destino = _carregar_arquivo_destino()
 
     snapshot_closed = _snapshot_arquivos(pasta_download, "backlog_closed_")
     rodar_servicenow_closed()
@@ -147,9 +159,9 @@ def main():
         pasta_download, "backlog_open_", snapshot_open
     )
 
-    _combinar_planilhas(arquivo_closed, arquivo_open, ARQUIVO_DESTINO)
+    _combinar_planilhas(arquivo_closed, arquivo_open, arquivo_destino)
     _remover_downloads_processados(arquivo_closed, arquivo_open)
-    print(f"Planilhas combinadas em: {ARQUIVO_DESTINO}")
+    print(f"Planilhas combinadas em: {arquivo_destino}")
     print("Downloads processados removidos.")
 
 
