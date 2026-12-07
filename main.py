@@ -6,10 +6,11 @@ from openpyxl import load_workbook
 
 from backlog_closed import carregar_json, rodar_servicenow_closed
 from backlog_open import rodar_servicenow_open
+from config import caminho_configuracao
 
 
 def _carregar_arquivo_destino():
-    caminho_config = Path(__file__).with_name("pasta.json")
+    caminho_config = caminho_configuracao()
     with caminho_config.open("r", encoding="utf-8") as arquivo:
         configuracao = json.load(arquivo)
 

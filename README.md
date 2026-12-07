@@ -44,3 +44,14 @@ python main.py
 ```
 
 O Chrome será aberto e os scripts exportarão os relatórios de backlog fechado e aberto. Os dados serão combinados em `arquivo_destino`, com novas linhas adicionadas após os dados existentes. Os arquivos de origem baixados serão removidos quando a combinação for concluída com sucesso.
+
+## Gerar executável no Windows
+
+Com o ambiente virtual ativado, instale o PyInstaller e gere uma distribuição em uma pasta:
+
+```bat
+python -m pip install pyinstaller
+pyinstaller --onedir --console --icon "icone.ico" --name "Extração de Base BI SNOW - OP" main.py
+```
+
+Copie `pasta.json` para `dist\Extração de Base BI SNOW - OP\`, ao lado do executável. Distribua a pasta inteira; não apenas o `.exe`. O computador que executar a automação também precisa ter o Google Chrome instalado.

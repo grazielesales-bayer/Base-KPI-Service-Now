@@ -1,19 +1,10 @@
 import time
 import os
-import json
 from playwright.sync_api import sync_playwright
+from config import carregar_pasta_download
 
 def carregar_json():
-    #Carrega o caminho do download a partir do arquivo pasta.json.
-    try:
-        # Busca o JSON no mesmo diretório do script
-        caminho_json = os.path.join(os.path.dirname(__file__), 'pasta.json')
-        with open(caminho_json, 'r', encoding='utf-8') as f:
-            config = json.load(f)
-            return config.get("caminho_download", r"C:\temp")
-    except Exception as e:
-        print(f"⚠️ Erro ao ler JSON: {e}. Usando C:\\temp por padrão.")
-        return r"C:\temp"
+    return carregar_pasta_download()
 
 
 def rodar_servicenow_open():
