@@ -55,3 +55,5 @@ pyinstaller --onedir --console --icon "icone.ico" --name "Extração de Base BI 
 ```
 
 Copie `pasta.json` para `dist\Extração de Base BI SNOW - OP\`, ao lado do executável. Distribua a pasta inteira; não apenas o `.exe`. O computador que executar a automação também precisa ter o Google Chrome instalado.
+
+Antes de iniciar, a automação pede a data inicial dos chamados fechados no formato `DD/MM/AAAA`. Informe a última data da qual deseja buscar alterações. Por exemplo, após executar na sexta e voltar na segunda, informe a sexta-feira; após executar na terça e voltar na quinta por causa de um feriado na quarta, informe a terça-feira. Se a data estiver vazia ou inválida, o programa pedirá novamente. A data não é salva: informe-a em cada execução. Um arquivo `ultima_execucao.txt` deixado por versões anteriores não é mais utilizado.

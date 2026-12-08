@@ -8,7 +8,10 @@ def carregar_json():
     return carregar_pasta_download()
 
 
-def rodar_servicenow_closed():
+def rodar_servicenow_closed(data_inicio=None):
+    if data_inicio is None:
+        data_inicio = date.today() - timedelta(days=1)
+
     with sync_playwright() as p:
         context = None
         try:
@@ -31,7 +34,7 @@ def rodar_servicenow_closed():
             page.get_by_role("option", name="em ou após", exact=True).click()
             campo_data = page.locator('input.now-input-native[placeholder="DD/MM/YYYY"]')
             campo_data.click()
-            campo_data.fill((date.today() - timedelta(days=1)).strftime("%d/%m/%Y"))
+            campo_data.fill(data_inicio.strftime("%d/%m/%Y"))
             page.get_by_role("button", name="Ok", exact=True).click()
             page.get_by_role(
                 "button",

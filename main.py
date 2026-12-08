@@ -1,5 +1,5 @@
 import json
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 from openpyxl import load_workbook
@@ -44,6 +44,17 @@ def _localizar_download_atualizado(pasta, prefixo, snapshot):
     return max(arquivos_atualizados, key=lambda arquivo: arquivo.stat().st_mtime_ns)
 
 
+def _solicitar_data_inicio():
+    while True:
+        entrada = input(
+            "Informe a data inicial dos chamados fechados (DD/MM/AAAA): "
+        ).strip()
+        try:
+            return datetime.strptime(entrada, "%d/%m/%Y").date()
+        except ValueError:
+            print("Data inválida ou vazia. Informe no formato DD/MM/AAAA.")
+
+
 def _mapear_colunas(cabecalho_origem, cabecalho_destino):
     colunas_destino = {
         str(cabecalho).strip().casefold(): coluna
@@ -73,7 +84,12 @@ def _mapear_colunas(cabecalho_origem, cabecalho_destino):
     return mapeamento
 
 
-def _combinar_planilhas(arquivo_closed, arquivo_open, arquivo_destino):
+def _combinar_planilhas(
+    arquivo_closed,
+    arquivo_open,
+    arquivo_destino,
+    data_extracao,
+):
     workbook_closed = load_workbook(arquivo_closed, data_only=True)
     workbook_open = None
     workbook_destino = None
@@ -109,7 +125,6 @@ def _combinar_planilhas(arquivo_closed, arquivo_open, arquivo_destino):
                 linha_destino = linha + 1
                 break
 
-        data_extracao = date.today()
         for planilha_origem, mapeamento in (
             (planilha_closed, mapeamento_closed),
             (planilha_open, mapeamento_open),
@@ -147,9 +162,15 @@ def _remover_downloads_processados(arquivo_closed, arquivo_open):
 def main():
     pasta_download = Path(carregar_json())
     arquivo_destino = _carregar_arquivo_destino()
+    data_inicio = _solicitar_data_inicio()
+    data_execucao = date.today()
+    print(
+        "Buscando chamados fechados atualizados desde: "
+        f"{data_inicio.strftime('%d/%m/%Y')}"
+    )
 
     snapshot_closed = _snapshot_arquivos(pasta_download, "backlog_closed_")
-    rodar_servicenow_closed()
+    rodar_servicenow_closed(data_inicio)
     arquivo_closed = _localizar_download_atualizado(
         pasta_download, "backlog_closed_", snapshot_closed
     )
@@ -160,7 +181,12 @@ def main():
         pasta_download, "backlog_open_", snapshot_open
     )
 
-    _combinar_planilhas(arquivo_closed, arquivo_open, arquivo_destino)
+    _combinar_planilhas(
+        arquivo_closed,
+        arquivo_open,
+        arquivo_destino,
+        data_execucao,
+    )
     _remover_downloads_processados(arquivo_closed, arquivo_open)
     print(f"Planilhas combinadas em: {arquivo_destino}")
     print("Downloads processados removidos.")
